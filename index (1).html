@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket</title>
+<meta name="google-site-verification" content="3xxowlRgDl9QILSz2NesNyef9G3IuwqABY6ShtpY_vk" />
+<meta name="description" content="Rocket: S1 B.Tech exam revision hub with exam countdown, timetable, subject checklists, notes with PDFs, flashcards and a focus timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: focused, friendly study desk — calm, encouraging, no clutter
+   IDEA: a ruled exam answer sheet with a red margin, filled in blue ballpoint
+   PICTURE: the countdown written large on the answer sheet, with the exam window bar
+   COLOUR and TYPE: paper white, ballpoint blue dominant, margin red accent; Archivo + Caveat for handwriting
+   LAYOUT: sticky nav, hero sheet (countdown + overall progress), subjects grid, flashcards, timer + plan side by side */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#0e1424);--paper:light-dark(#ffffff,#151d33);--ink:light-dark(#141a2e,#e6ebf7);
+--soft:light-dark(#5b6378,#9aa6c3);--blue:light-dark(#1d3fbf,#7d9bff);--blue2:light-dark(#e3e9ff,#1f2c55);
+--red:light-dark(#d62839,#ff6b78);--rule:light-dark(#dbe3f5,#243052);--ok:light-dark(#1d3fbf,#7d9bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff}
+nav .wrap{display:flex;gap:4px;align-items:center;padding:8px max(5vw,16px);overflow-x:auto}
+nav b{font-weight:800;margin-right:auto;white-space:nowrap;padding-right:12px}
+nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;white-space:nowrap;font-size:15px}
+nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.18);outline:none}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0 0 14px}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800}
+.hand{font-family:Caveat,cursive;color:var(--blue)}
+.muted{color:var(--soft)}
+.sheet{background:var(--paper);border-radius:14px;position:relative;overflow:hidden;
+background-image:repeating-linear-gradient(to bottom,transparent 0 35px,var(--rule) 35px 36px);
+box-shadow:0 1px 0 var(--rule),0 18px 40px -24px rgba(20,30,80,.35);padding:28px 28px 28px 64px}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:44px;width:2px;background:var(--red);opacity:.75}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.big{font-family:Caveat,cursive;color:var(--blue);font-size:clamp(88px,15vw,168px);line-height:.85;margin:6px 0 0}
+.big small{font-size:.3em;color:var(--ink);font-family:Archivo,sans-serif;font-weight:600;margin-left:8px}
+.clock{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:8px}
+.window{margin-top:22px}
+.track{height:12px;border-radius:99px;background:var(--blue2);overflow:hidden}
+.track i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .6s}
+.tl{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:6px}
+.ring{display:grid;place-items:center;text-align:center}
+.ring svg{width:min(210px,60vw);height:auto}
+.ring p{margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.card h3{margin:0;font-size:20px;line-height:1.2}
+.chead{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.pct{font-family:Caveat,cursive;font-size:30px;color:var(--blue);line-height:1;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 12px;font-size:14px}
+.meta input{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+.mod{font-size:13px;font-weight:600;color:var(--red);margin:12px 0 2px}
+ul.todo{list-style:none;margin:0;padding:0}
+ul.todo li{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px dashed var(--rule)}
+ul.todo label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer;min-height:36px}
+ul.todo input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue);flex:none}
+ul.todo .done span{text-decoration:line-through;color:var(--soft)}
+.x{border:0;background:none;color:var(--soft);font-size:20px;cursor:pointer;width:36px;height:36px;border-radius:8px}
+.x:hover,.x:focus-visible{color:var(--red);background:var(--blue2);outline:none}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input,.add select{flex:1;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+.add select{flex:0 1 160px}
+button.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--blue);color:#fff}
+button.ghost{background:var(--blue2);color:var(--blue)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fc-top{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{font:inherit;font-size:15px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.flash{perspective:1200px;max-width:760px}
+.flip{position:relative;min-height:260px;cursor:pointer;transform-style:preserve-3d;transition:transform .5s}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:28px 28px 28px 64px;display:flex;flex-direction:column;justify-content:center}
+.face.back{transform:rotateY(180deg)}
+.face .q{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.2}
+.face .a{font-size:17px}
+.face .tag{font-size:13px;color:var(--red);font-weight:600;margin-bottom:8px}
+.fc-nav{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.timer{font-family:Caveat,cursive;font-size:clamp(80px,12vw,120px);line-height:1;color:var(--blue);font-variant-numeric:tabular-nums;text-align:center;margin:10px 0}
+.modes,.ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.tt{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tt li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--red);border-radius:12px;padding:12px 16px}
+.tt li.past{opacity:.5}
+.ttd{font-family:Caveat,cursive;font-size:34px;line-height:1;color:var(--blue);white-space:nowrap}
+.ttd small{display:block;font-family:Archivo,sans-serif;font-size:13px;color:var(--soft);margin-top:4px;white-space:normal}
+.nlink{font-size:14px;color:var(--blue);font-weight:600}
+.nform{display:grid;gap:6px;align-content:start}
+.nform label{font-size:14px;font-weight:600;margin-top:6px}
+.nform input,.nform select,.nform textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.nform textarea{resize:vertical;line-height:1.5}
+.nform .ctrl{margin-top:10px}
+.nlist{display:grid;gap:12px;margin-top:12px;max-height:620px;overflow-y:auto}
+.note-c{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.note-c h4{margin:0;font-size:17px}
+.note-c .nb{white-space:pre-wrap;margin:8px 0 0;overflow-wrap:anywhere}
+.note-c .nm{font-size:13px;color:var(--soft);margin-top:2px}
+.note-c .acts{display:flex;gap:8px;margin-top:8px}
+.note-c .acts button{font:inherit;font-size:14px;border:0;background:var(--blue2);color:var(--blue);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+@media(max-width:600px){.tt li{grid-template-columns:minmax(0,1fr);gap:4px}}
+.flist{display:flex;flex-wrap:wrap;gap:8px}
+.pdf{display:inline-flex;align-items:center;gap:6px;font-size:14px;background:var(--blue2);color:var(--blue);border-radius:8px;padding:6px 10px;text-decoration:none;font-weight:600;max-width:100%}
+.pdf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdf::before{content:"PDF";font-size:10px;font-weight:800;background:var(--red);color:#fff;border-radius:4px;padding:2px 4px;flex:none}
+.pdf button{border:0;background:none;color:var(--soft);font-size:18px;cursor:pointer;padding:0 2px}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:30px 16px 40px}
+@media(max-width:820px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sheet,.face{padding:22px 18px 22px 40px}.sheet::before{left:26px}.add{flex-wrap:wrap}.add select{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Rocket</b><a href="#countdown">Countdown</a><a href="#timetable">Timetable</a><a href="#subjects">Subjects</a><a href="#notes">Notes</a><a href="#cards">Flashcards</a><a href="#focus">Timer &amp; plan</a></div></nav>
+
+<section class="band" id="countdown"><div class="wrap hero">
+  <div class="sheet">
+    <h1>First paper starts in</h1>
+    <div class="big" id="days">–<small>days</small></div>
+    <div class="clock" id="clock"></div>
+    <div class="window">
+      <div class="track" aria-hidden="true"><i id="winbar" style="width:0"></i></div>
+      <div class="tl"><span id="tl1"></span><span id="winlabel"></span><span id="tl2"></span></div>
+    </div>
+    <p class="hand" style="font-size:26px;margin:18px 0 0" id="next">Set each subject's exam date below to see your next paper.</p>
+  </div>
+  <div class="sheet ring">
+    <div>
+      <svg viewBox="0 0 200 200" role="img" aria-label="Overall syllabus progress">
+        <circle cx="100" cy="100" r="80" fill="none" stroke="var(--blue2)" stroke-width="18"/>
+        <circle id="arc" cx="100" cy="100" r="80" fill="none" stroke="var(--blue)" stroke-width="18" stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="502.65" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset .6s"/>
+        <text id="arcpct" x="100" y="112" text-anchor="middle" font-family="Caveat,cursive" font-size="54" fill="var(--blue)">0%</text>
+      </svg>
+      <p><b id="arcnum">0 of 0</b> topics revised</p>
+      <p class="muted" style="font-size:14px">Tick topics as you finish them. Progress stays saved in this browser.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="timetable" style="padding-top:0"><div class="wrap">
+  <h2>Exam timetable</h2>
+  <ol class="tt" id="tt"></ol>
+</div></section>
+
+<section class="band" id="subjects" style="padding-top:0"><div class="wrap">
+  <h2>Subjects and topics</h2>
+  <p class="muted" style="margin-top:-6px">Questions come from the question bank, so work through it module by module.</p>
+  <div class="grid" id="subgrid"></div>
+  <div class="card" style="margin-top:18px">
+    <h3>Add a subject</h3>
+    <form class="add" id="addsub"><input id="newsub" placeholder="e.g. Mathematics for Engineers" aria-label="New subject name" required><button class="btn">Add subject</button></form>
+  </div>
+</div></section>
+
+<section class="band" id="notes" style="padding-top:0"><div class="wrap">
+  <h2>My notes</h2>
+  <div class="two notes">
+    <form class="card nform" id="nform">
+      <h3 id="nhead">New note</h3>
+      <label for="nsub">Subject</label><select id="nsub"></select>
+      <label for="ntitle">Title</label><input id="ntitle" placeholder="e.g. Rectifier formulas" required>
+      <label for="nbody">Note</label><textarea id="nbody" rows="7" placeholder="Write anything: formulas, steps, doubts to ask…"></textarea>
+      <label for="nfile">Attach PDFs (optional)</label><input type="file" id="nfile" accept="application/pdf,.pdf" multiple>
+      <div id="nfiles" class="flist"></div>
+      <div class="note" id="nmsg" aria-live="polite"></div>
+      <div class="ctrl" style="justify-content:flex-start"><button class="btn" id="nsave">Save note</button><button type="button" class="btn ghost" id="ncancel" hidden>Cancel edit</button></div>
+    </form>
+    <div>
+      <div class="add" style="margin-top:0"><input id="nsearch" type="search" placeholder="Search notes" aria-label="Search notes"><select id="nfilter" aria-label="Filter by subject"></select></div>
+      <div id="nlist" class="nlist"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="cards" style="background:var(--blue2)"><div class="wrap">
+  <h2>Quick-fire flashcards</h2>
+  <div class="fc-top" id="fcfilter"></div>
+  <div class="flash">
+    <div class="flip" id="flip" tabindex="0" role="button" aria-label="Flip card">
+      <div class="face sheet front"><div class="tag" id="ftag"></div><div class="q" id="fq"></div><div class="muted" style="margin-top:14px;font-size:14px">Tap or press Space to see the answer</div></div>
+      <div class="face sheet back"><div class="tag">Answer</div><div class="a" id="fa"></div></div>
+    </div>
+    <div class="fc-nav">
+      <button class="btn ghost" id="prev">← Previous</button>
+      <button class="btn" id="nextc">Next →</button>
+      <button class="btn ghost" id="shuf">Shuffle</button>
+      <span class="muted" id="fcount"></span>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="focus"><div class="wrap two">
+  <div class="card">
+    <h3>Focus timer</h3>
+    <div class="modes" style="margin-top:12px" id="modes">
+      <button class="chip" data-m="25" aria-pressed="true">Study 25</button>
+      <button class="chip" data-m="50" aria-pressed="false">Deep 50</button>
+      <button class="chip" data-m="5" aria-pressed="false">Break 5</button>
+    </div>
+    <div class="timer" id="tdisp" aria-live="polite">25:00</div>
+    <div class="ctrl"><button class="btn" id="tgo">Start</button><button class="btn ghost" id="treset">Reset</button></div>
+    <p class="note" style="text-align:center">Sessions done today: <b id="tdone">0</b></p>
+  </div>
+  <div class="card">
+    <h3>Today's plan</h3>
+    <ul class="todo" id="plan" style="margin-top:10px"></ul>
+    <form class="add" id="addplan"><input id="newplan" placeholder="e.g. Solve Module 3 Q23–30" aria-label="New task" required><button class="btn">Add</button></form>
+    <p class="note">Clear finished tasks: <button class="btn ghost" id="clearplan" style="min-height:36px;padding:6px 12px">Clear done</button></p>
+  </div>
+</div></section>
+
+<footer>All the best for your exams. Your ticks, dates and plan are saved in this browser only.</footer>
+
+<script>
+{
+const KEY='s1hub.v2';
+const seed={subjects:[
+ {id:'ma',name:'Mathematics for Electrical Science and Physical Science-1',code:'GYMAT101',slot:'A',time:'10:30 AM – 1:00 PM',date:'2026-12-05',mods:[['Module 1',[]]]},
+ {id:'ch',name:'Chemistry for Computer Science & Electrical Science',code:'GXCYT122',slot:'B',time:'10:30 AM – 1:00 PM',date:'2026-12-08',mods:[['Module 1',[]]]},
+ {id:'eg',name:'Engineering Graphics and Computer Aided Drawing',code:'GXEST103',slot:'C',time:'10:00 AM – 12:30 PM',date:'2026-12-11',mods:[
+  ['Sections of solids',['Q7: cone, plane parallel to VP','Q8: cone, plane at 60° to XY','Q9: cone, plane at 40° to VP']]]},
+ {id:'ee',name:'Introduction to Electrical & Electronics Engineering',code:'GXEST104',slot:'D',time:'10:30 AM – 1:00 PM',date:'2026-12-14',mods:[
+  ['Module 1',['DC circuits','Magnetic circuits','Electromagnetic induction']],
+  ['Module 2',['AC fundamentals','Three-phase systems']],
+  ['Module 3',['DC power supply: rectifiers, filter, Zener','BJT: biasing, CE amplifier, switch','FET: JFET and MOSFET']]]},
+ {id:'py',name:'Algorithmic Thinking with Python',code:'UCEST105',slot:'F',time:'10:30 AM – 1:00 PM',date:'2026-12-17',mods:[
+  ['Module 4',['Brute force','Divide and conquer, merge sort','Dynamic programming','Greedy','Randomized approach']]]}
+ ],plan:[],notes:[],timer:{day:'',done:0}};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.subjects){S=structuredClone(seed);S.subjects.forEach(s=>s.mods=s.mods.map(([m,ts])=>({m,topics:ts.map(t=>({t,d:false}))})))}
+if(!S.notes)S.notes=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* countdown */
+let START,END;
+function at(s,end){const m=/(\d+):(\d+)\s*(AM|PM)/i.exec((s.time||'').split('–')[end?1:0]||'');let h=m?+m[1]%12+(/pm/i.test(m[3])?12:0):0;return new Date(`${s.date}T${String(h).padStart(2,'0')}:${m?m[2]:'00'}:00+05:30`)}
+function span(){const d=S.subjects.filter(s=>s.date).sort((a,b)=>a.date.localeCompare(b.date));
+ START=d.length?at(d[0]):new Date('2026-12-05T10:30:00+05:30');END=d.length?at(d[d.length-1],1):new Date('2026-12-17T13:00:00+05:30');
+ const f=x=>x.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+ $('tl1').textContent=f(START)+' · first paper';$('tl2').textContent=f(END)+' · last paper'}
+function tick(){
+ const now=new Date(),ms=START-now;
+ if(ms>0){const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
+  $('days').innerHTML=d+'<small>'+(d===1?'day':'days')+'</small>';
+  $('clock').textContent=`+ ${h} h ${String(m).padStart(2,'0')} min ${String(s).padStart(2,'0')} s`;
+  $('winbar').style.width='0';$('winlabel').textContent='';
+ }else if(now<END){const p=(now-START)/(END-START);$('days').innerHTML='Exams<small>on now</small>';
+  $('clock').textContent='Keep going, you are in the exam window.';$('winbar').style.width=(p*100).toFixed(1)+'%';$('winlabel').textContent=Math.round(p*100)+'% through';
+ }else{$('days').innerHTML='Done<small>well played</small>';$('clock').textContent='S1 exams are over. Well done!';$('winbar').style.width='100%'}
+}
+
+
+function nextExam(){
+ const today=new Date();today.setHours(0,0,0,0);
+ const up=S.subjects.filter(s=>s.date&&new Date(s.date+'T00:00')>=today).sort((a,b)=>a.date.localeCompare(b.date));
+ if(!up.length){$('next').textContent=S.subjects.some(s=>s.date)?'No upcoming papers left on your list.':'Set each subject\'s exam date below to see your next paper.';return}
+ const n=up[0],d=Math.round((new Date(n.date+'T00:00')-today)/864e5);
+ $('next').textContent=`Next: ${n.name} — ${d===0?'today':d===1?'tomorrow':'in '+d+' days'}`;
+}
+
+/* subjects */
+function render(){
+ let all=0,done=0;
+ $('subgrid').innerHTML=S.subjects.map((s,si)=>{
+  const ts=s.mods.flatMap(m=>m.topics),dn=ts.filter(t=>t.d).length;all+=ts.length;done+=dn;
+  const p=ts.length?Math.round(dn/ts.length*100):0;
+  return `<article class="card"><div class="chead"><div><h3>${esc(s.name)}</h3><div class="muted" style="font-size:14px">${[s.code,s.slot?'Slot '+s.slot:'',s.time].filter(Boolean).map(esc).join(' · ')}</div></div><div class="pct">${p}%</div></div>
+  <div class="track" style="margin-top:10px"><i style="width:${p}%"></i></div>
+  <div class="meta"><label for="d${si}">Exam date</label><input type="date" id="d${si}" data-date="${si}" value="${esc(s.date)}" min="2026-12-01" max="2026-12-31"><a href="#notes" data-notesfor="${esc(s.id)}" class="nlink">Notes (${S.notes.filter(n=>n.sub===s.id).length})</a><button class="x" data-delsub="${si}" aria-label="Remove subject" title="Remove subject" style="margin-left:auto">×</button></div>
+  ${s.mods.map((m,mi)=>`<div class="mod">${esc(m.m)}</div><ul class="todo">${m.topics.map((t,ti)=>`<li class="${t.d?'done':''}"><label><input type="checkbox" data-t="${si}.${mi}.${ti}" ${t.d?'checked':''}><span>${esc(t.t)}</span></label><button class="x" data-del="${si}.${mi}.${ti}" aria-label="Remove topic">×</button></li>`).join('')}</ul>`).join('')}
+  <form class="add" data-addt="${si}"><input placeholder="Add a topic" aria-label="Add topic to ${esc(s.name)}" required>
+  <select aria-label="Module">${s.mods.map((m,mi)=>`<option value="${mi}">${esc(m.m)}</option>`).join('')}<option value="new">New module…</option></select><button class="btn">Add</button></form></article>`}).join('');
+ const p=all?done/all:0;
+ $('arc').style.strokeDashoffset=(502.65*(1-p)).toFixed(1);$('arcpct').textContent=Math.round(p*100)+'%';$('arcnum').textContent=`${done} of ${all}`;
+ nextExam();timetable();noteSubs();span();tick();
+}
+function timetable(){
+ const L=[...S.subjects].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+ const today=new Date();today.setHours(0,0,0,0);
+ $('tt').innerHTML=L.map(s=>{
+  const d=s.date?new Date(s.date+'T00:00'):null,past=d&&d<today;
+  const day=d?d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'Date?';
+  const wk=d?d.toLocaleDateString('en-IN',{weekday:'long'}):'Set it on the subject card';
+  return `<li class="${past?'past':''}"><div class="ttd">${esc(day)}<small>${esc(wk)}</small></div><div><b>${esc(s.name)}</b><div class="muted" style="font-size:14px">${[s.code,s.slot?'Slot '+s.slot:'',s.time].filter(Boolean).map(esc).join(' · ')}</div></div></li>`}).join('');
+}
+$('subgrid').addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.t){const[a,b,c]=t.dataset.t.split('.').map(Number);S.subjects[a].mods[b].topics[c].d=t.checked;save();render();}
+ if(t.dataset.date){S.subjects[+t.dataset.date].date=t.value;save();nextExam();}
+});
+$('subgrid').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.del){const[a,m,c]=b.dataset.del.split('.').map(Number);S.subjects[a].mods[m].topics.splice(c,1);if(!S.subjects[a].mods[m].topics.length)S.subjects[a].mods.splice(m,1);save();render();}
+ if(b.dataset.delsub){const i=+b.dataset.delsub;if(b.dataset.sure){S.subjects.splice(i,1);save();render();}else{b.dataset.sure='1';b.textContent='Sure?';b.style.fontSize='14px';b.style.width='auto';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='×';b.style.fontSize='';}},3000)}}
+});
+$('subgrid').addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,si=+f.dataset.addt,txt=f.querySelector('input').value.trim(),sel=f.querySelector('select').value;if(!txt)return;
+ const s=S.subjects[si];let mi=+sel;
+ if(sel==='new'){s.mods.push({m:'Module '+(s.mods.length+1),topics:[]});mi=s.mods.length-1}
+ s.mods[mi].topics.push({t:txt,d:false});save();render();
+});
+$('addsub').addEventListener('submit',e=>{e.preventDefault();const v=$('newsub').value.trim();if(!v)return;
+ S.subjects.push({id:'s'+Date.now(),name:v,code:'',date:'',mods:[{m:'Module 1',topics:[]}]});$('newsub').value='';save();render();});
+/* notes */
+let editing=null,nf='all',keep=[];
+const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('s1hub-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const idb=(mode,fn)=>DB.then(d=>new Promise((res,rej)=>{const t=d.transaction('files',mode),q=fn(t.objectStore('files'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const urls=[];
+function linkFiles(){urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
+ document.querySelectorAll('a[data-fid]').forEach(a=>idb('readonly',s=>s.get(a.dataset.fid)).then(b=>{if(b){const u=URL.createObjectURL(b);urls.push(u);a.href=u}else{a.querySelector('span').textContent+=' (missing on this device)'}}).catch(()=>{}));}
+function formFiles(){$('nfiles').innerHTML=keep.map((f,i)=>`<span class="pdf"><span>${esc(f.name)}</span><button type="button" data-kx="${i}" aria-label="Remove attachment">×</button></span>`).join('')}
+$('nfiles').addEventListener('click',e=>{const b=e.target.closest('[data-kx]');if(b){keep.splice(+b.dataset.kx,1);formFiles()}});
+const subName=id=>(S.subjects.find(s=>s.id===id)||{name:'General'}).name;
+function noteSubs(){
+ const opts=S.subjects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')+'<option value="gen">General</option>';
+ const a=$('nsub').value;$('nsub').innerHTML=opts;if(a)$('nsub').value=a;if(!$('nsub').value)$('nsub').selectedIndex=0;
+ $('nfilter').innerHTML='<option value="all">All subjects</option>'+opts;$('nfilter').value=nf;if(!$('nfilter').value){nf='all';$('nfilter').value='all'}
+ notes();
+}
+function notes(){
+ const q=$('nsearch').value.trim().toLowerCase();
+ const L=S.notes.filter(n=>(nf==='all'||n.sub===nf)&&(!q||(n.title+' '+n.body).toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);
+ $('nlist').innerHTML=L.length?L.map(n=>`<article class="note-c"><h4>${esc(n.title)}</h4><div class="nm">${esc(subName(n.sub))} · ${esc(new Date(n.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</div>${n.body?`<p class="nb">${esc(n.body)}</p>`:''}${(n.files||[]).length?`<div class="flist" style="margin-top:8px">${n.files.map(f=>`<a class="pdf" data-fid="${esc(f.id)}" target="_blank" rel="noopener" title="Open ${esc(f.name)}"><span>${esc(f.name)} · ${kb(f.size)}</span></a>`).join('')}</div>`:''}<div class="acts"><button data-ne="${n.id}">Edit</button><button data-nd="${n.id}">Delete</button></div></article>`).join('')
+  :`<p class="muted">${S.notes.length?'No notes match.':'No notes yet. Write your first one on the left.'}</p>`;
+ linkFiles();
+}
+function resetForm(){editing=null;keep=[];formFiles();$('nfile').value='';$('nmsg').textContent='';$('ntitle').value='';$('nbody').value='';$('nhead').textContent='New note';$('nsave').textContent='Save note';$('ncancel').hidden=true}
+$('nform').addEventListener('submit',async e=>{e.preventDefault();
+ const t=$('ntitle').value.trim(),b=$('nbody').value.trim(),sub=$('nsub').value,picked=[...$('nfile').files];
+ if(!t)return;if(!b&&!picked.length&&!keep.length){$('nmsg').textContent='Write something or attach a PDF.';return}
+ const bad=picked.filter(f=>!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf');if(bad.length){$('nmsg').textContent='Only PDF files can be attached.';return}
+ $('nsave').disabled=true;$('nmsg').textContent=picked.length?'Saving PDFs…':'';
+ const added=[];
+ try{for(const f of picked){const id='f'+Date.now()+Math.random().toString(36).slice(2,7);await idb('readwrite',s=>s.put(f,id));added.push({id,name:f.name,size:f.size})}}
+ catch(err){$('nsave').disabled=false;$('nmsg').textContent='Could not save the PDF. Your browser may be out of space or in private mode.';return}
+ const files=[...keep,...added];
+ if(editing){const n=S.notes.find(x=>x.id===editing);if(n){(n.files||[]).filter(f=>!files.some(k=>k.id===f.id)).forEach(f=>idb('readwrite',s=>s.delete(f.id)).catch(()=>{}));Object.assign(n,{title:t,body:b,sub,files,ts:Date.now()})}}
+ else S.notes.push({id:'n'+Date.now(),sub,title:t,body:b,files,ts:Date.now()});
+ $('nsave').disabled=false;save();resetForm();render();
+});
+$('ncancel').onclick=resetForm;
+$('nsearch').addEventListener('input',notes);
+$('nfilter').addEventListener('change',e=>{nf=e.target.value;notes()});
+$('nlist').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ne){const n=S.notes.find(x=>x.id===b.dataset.ne);if(!n)return;editing=n.id;$('nsub').value=n.sub;$('ntitle').value=n.title;$('nbody').value=n.body;keep=[...(n.files||[])];formFiles();
+  $('nhead').textContent='Edit note';$('nsave').textContent='Update note';$('ncancel').hidden=false;$('ntitle').focus()}
+ if(b.dataset.nd){if(b.dataset.sure){const n=S.notes.find(x=>x.id===b.dataset.nd);(n&&n.files||[]).forEach(f=>idb('readwrite',s=>s.delete(f.id)).catch(()=>{}));S.notes=S.notes.filter(x=>x.id!==b.dataset.nd);if(editing===b.dataset.nd)resetForm();save();render()}else{b.dataset.sure='1';b.textContent='Sure?'}}
+});
+$('subgrid').addEventListener('click',e=>{const a=e.target.closest('[data-notesfor]');if(!a)return;nf=a.dataset.notesfor;$('nfilter').value=nf;$('nsub').value=nf;notes()});
+
+
+render();setInterval(tick,1000);
+
+/* flashcards */
+const CARDS=[
+['Electronics','Name the blocks of a regulated DC power supply, in order.','Step-down transformer → rectifier → capacitor filter → regulator → load.'],
+['Electronics','DC output of a half-wave rectifier?','V<sub>dc</sub> = V<sub>m</sub>/π ≈ 0.318 V<sub>m</sub>'],
+['Electronics','DC output of a full-wave rectifier (centre-tap or bridge)?','V<sub>dc</sub> = 2V<sub>m</sub>/π ≈ 0.636 V<sub>m</sub>'],
+['Electronics','Peak value and period of 220 V, 50 Hz mains?','V<sub>0</sub> = V<sub>rms</sub> × √2 ≈ 311 V; T = 1/f = 20 ms.'],
+['Electronics','In which region does a Zener regulator work?','Reverse breakdown — the voltage across it stays nearly constant.'],
+['Electronics','Biasing for normal BJT (active) operation?','Emitter-base junction forward biased, collector-base junction reverse biased. I<sub>E</sub> = I<sub>C</sub> + I<sub>B</sub>.'],
+['Electronics','What is the Early effect?','Widening of the collector depletion region with V<sub>CB</sub> narrows the effective base width.'],
+['Electronics','Transistor as a switch: cut-off vs saturation?','Cut-off = open switch (I<sub>B</sub> = 0, V<sub>CE</sub> = V<sub>CC</sub>). Saturation = closed switch (V<sub>CE</sub> ≈ 0, I<sub>C</sub> = V<sub>CC</sub>/R<sub>L</sub>).'],
+['Electronics','Phase shift of an RC-coupled CE amplifier?','180°, with I<sub>C</sub> = β·I<sub>B</sub> (β about 50–200).'],
+['Electronics','Why is an FET called voltage-controlled and unipolar?','The gate voltage controls the channel current, and only one type of carrier (majority) conducts. Input resistance is very high.'],
+['Electronics','When does an N-channel E-MOSFET conduct?','Only when V<sub>GS</sub> > V<sub>th</sub>; then it moves through linear (ohmic) and saturation regions.'],
+['Electronics','Name the output regions of an N-channel JFET.','Ohmic, saturation, cut-off and breakdown. I<sub>DSS</sub> flows at V<sub>GS</sub> = 0; pinch-off at V<sub>p</sub>.'],
+['Problem solving','What is the brute-force approach?','Try every possible solution with no narrowing. Guaranteed and simple, but slow and poor at scaling.'],
+['Problem solving','Three steps of divide and conquer?','Divide into smaller similar subproblems, conquer them recursively, combine the results.'],
+['Problem solving','Time complexity of merge sort, and why?','O(n log n): log n levels of splitting × O(n) merging at each level.'],
+['Problem solving','Two properties needed for dynamic programming?','Optimal substructure and overlapping subproblems.'],
+['Problem solving','Memoization vs tabulation?','Memoization: top-down recursion with stored results. Tabulation: bottom-up, filling a table iteratively.'],
+['Problem solving','Greedy vs dynamic programming?','Greedy is faster and uses less memory but is optimal only for some problems; DP is always optimal but slower and uses more memory.'],
+['Problem solving','Task completion (greedy): times [2,3,1,4,6], limit 8. How many tasks?','Sort → [1,2,3,4,6]; 1+2+3 = 6 ≤ 8, adding 4 exceeds 8 → 3 tasks.'],
+['Problem solving','When is a randomized approach used?','When deterministic methods are impractical — use probability and repeated simulation (e.g. coupon collector, hat-check, estimating a circle\'s area).'],
+['Graphics','What is the "true shape of a section"?','The actual shape of the cut surface, seen on an auxiliary plane parallel to the section plane.'],
+['Graphics','Cone cut by a vertical plane parallel to VP — true shape?','The section shows in true shape directly in the front view (a hyperbola-like curve), since the plane is parallel to VP.']];
+let cat='All',order=CARDS.map((_,i)=>i),ci=0;
+const cats=['All',...new Set(CARDS.map(c=>c[0]))];
+function fcFilter(){$('fcfilter').innerHTML=cats.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}
+function deck(){return order.filter(i=>cat==='All'||CARDS[i][0]===cat)}
+function show(){const d=deck();if(ci>=d.length)ci=0;if(ci<0)ci=d.length-1;const c=CARDS[d[ci]];
+ $('flip').classList.remove('on');$('ftag').textContent=c[0];$('fq').textContent=c[1];
+ setTimeout(()=>{$('fa').innerHTML=c[2]},150);$('fcount').textContent=`Card ${ci+1} of ${d.length}`}
+$('fcfilter').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;ci=0;fcFilter();show()});
+const flip=()=>$('flip').classList.toggle('on');
+$('flip').addEventListener('click',flip);
+$('flip').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}if(e.key==='ArrowRight'){ci++;show()}if(e.key==='ArrowLeft'){ci--;show()}});
+$('prev').onclick=()=>{ci--;show()};$('nextc').onclick=()=>{ci++;show()};
+$('shuf').onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}ci=0;show()};
+fcFilter();show();
+
+/* timer */
+const todayKey=new Date().toDateString();
+if(S.timer.day!==todayKey){S.timer={day:todayKey,done:0};save()}
+$('tdone').textContent=S.timer.done;
+let mins=25,left=1500,run=null,endAt=0;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const paint=()=>{$('tdisp').textContent=fmt(left);document.title=run?fmt(left)+' · Rocket':'Rocket'};
+function stop(){clearInterval(run);run=null;$('tgo').textContent='Start';paint()}
+$('tgo').onclick=()=>{
+ if(run){stop();return}
+ endAt=Date.now()+left*1000;$('tgo').textContent='Pause';
+ run=setInterval(()=>{left=Math.max(0,Math.round((endAt-Date.now())/1000));paint();
+  if(!left){stop();if(mins!==5){S.timer.done++;save();$('tdone').textContent=S.timer.done}
+   $('tdisp').textContent=mins===5?'Back to it!':'Break time!';left=mins*60;
+   try{const a=new AudioContext(),o=a.createOscillator();o.frequency.value=660;o.connect(a.destination);o.start();o.stop(a.currentTime+.4)}catch(e){}}},250);
+ paint();
+};
+$('treset').onclick=()=>{stop();left=mins*60;paint()};
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;stop();mins=+b.dataset.m;left=mins*60;
+ $('modes').querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));paint()});
+
+/* plan */
+function plan(){$('plan').innerHTML=S.plan.length?S.plan.map((p,i)=>`<li class="${p.d?'done':''}"><label><input type="checkbox" data-p="${i}" ${p.d?'checked':''}><span>${esc(p.t)}</span></label><button class="x" data-pd="${i}" aria-label="Remove task">×</button></li>`).join(''):'<li class="muted" style="border:0">Nothing planned yet. Add what you\'ll revise today.</li>'}
+$('plan').addEventListener('change',e=>{const i=e.target.dataset.p;if(i!==undefined){S.plan[+i].d=e.target.checked;save();plan()}});
+$('plan').addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(b){S.plan.splice(+b.dataset.pd,1);save();plan()}});
+$('addplan').addEventListener('submit',e=>{e.preventDefault();const v=$('newplan').value.trim();if(!v)return;S.plan.push({t:v,d:false});$('newplan').value='';save();plan()});
+$('clearplan').onclick=()=>{S.plan=S.plan.filter(p=>!p.d);save();plan()};
+plan();
+}
+</script>
+</body>
+</html>
